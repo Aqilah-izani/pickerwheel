@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Team Picker Wheel</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Arial, sans-serif; background: #8fa87a; min-height: 100vh; }
+
+/* ===== TOPBAR ===== */
+.topbar {
+  background: white;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  border-bottom: 1px solid #ddd;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+.topbar-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 17px;
+  color: #222;
+  text-decoration: none;
+}
+.logo-icon {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  background: conic-gradient(#2d7a2d 0% 25%, #f5a623 25% 50%, #c0392b 50% 75%, #1a6fa8 75% 100%);
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-weight: 900; font-size: 12px;
+}
+.topbar-right { display: flex; align-items: center; gap: 6px; }
+.tbtn {
+  background: none; border: 1px solid #ddd;
+  border-radius: 7px; padding: 6px 13px;
+  font-size: 13px; cursor: pointer;
+  display: flex; align-items: center; gap: 5px;
+  color: #444; transition: background 0.15s;
+}
+.tbtn:hover { background: #f5f5f5; }
+.tbtn.share { background: #2d7a2d; color: white; border-color: #2d7a2d; }
+.tbtn.share:hover { background: #246324; }
+
+/* ===== SUBTITLE ===== */
+.subtitle-bar {
+  padding: 10px 20px 0;
+  color: white;
+}
+.subtitle-bar h2 { font-size: 20px; font-weight: 700; text-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+.subtitle-bar p { font-size: 13px; opacity: 0.85; margin-top: 2px; }
+
+/* ===== MAIN GRID ===== */
+.main {
+  display: grid;
+  grid-template-columns: 1fr 230px 320px;
+  gap: 14px;
+  padding: 14px 20px 20px;
+  min-height: calc(100vh - 90px);
+}
+
+/* ===== PANEL ===== */
+.panel {
+  background: white;
+  border-radius: 14px;
+  border: 1.5px solid #c8c8c8;
+  padding: 16px;
+}
+.panel-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #222;
+  letter-spacing: 0.5px;
+  margin-bottom: 14px;
+}
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.panel-header .panel-title { margin-bottom: 0; }
+.header-icons { display: flex; gap: 5px; align-items: center; }
+.icon-btn {
+  background: none; border: none;
+  cursor: pointer; color: #888;
+  font-size: 15px; padding: 4px 6px;
+  border-radius: 5px;
+}
+.icon-btn:hover { background: #f0f0f0; color: #333; }
+.icon-circle {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; border: 1.5px solid #ddd; cursor: pointer;
+}
+.icon-circle.yellow { background: #f5c84a; border-color: #e8b830; }
+.icon-circle.gray { background: #f0f0f0; border-color: #ccc; }
+
+/* ===== RESULT PANEL ===== */
+.teams-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+.team-card { border-radius: 10px; min-width: 130px; flex: 1; overflow: hidden; }
+.team-header {
+  padding: 9px 12px;
+  font-weight: 700; font-size: 13px; color: white;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.team-header .edit-btn {
+  background: none; border: none; cursor: pointer;
+  color: rgba(255,255,255,0.85); font-size: 13px;
+}
+.team-header .edit-btn:hover { color: white; }
+.team-body {
+  border: 2px solid; border-top: none;
+  border-radius: 0 0 10px 10px;
+  min-height: 130px; padding: 8px;
+  display: flex; flex-direction: column; gap: 5px;
+}
+.member-tag {
+  background: rgba(0,0,0,0.05);
+  border-radius: 5px; padding: 4px 8px;
+  font-size: 12px; color: #333;
+}
+.empty-hint {
+  color: #bbb; font-size: 12px;
+  text-align: center; padding-top: 20px;
+}
+
+/* ===== CONTROLLER PANEL ===== */
+.ctrl-section-label { font-size: 12px; color: #555; margin-bottom: 5px; }
+.radio-group { display: flex; gap: 12px; margin-bottom: 12px; }
+.radio-group label {
+  font-size: 12px; color: #444;
+  cursor: pointer; display: flex; align-items: center; gap: 4px;
+}
+.ctrl-field { margin-bottom: 11px; }
+.ctrl-field-label {
+  font-size: 12px; color: #555; margin-bottom: 4px;
+  display: flex; align-items: center; gap: 3px;
+}
+.ctrl-number {
+  display: flex; align-items: center;
+  border: 1.5px solid #ccc; border-radius: 7px;
+  overflow: hidden; width: fit-content;
+}
+.ctrl-number input {
+  width: 44px; border: none; text-align: center;
+  font-size: 14px; padding: 5px 2px; outline: none;
+  font-weight: 600;
+}
+.ctrl-number button {
+  background: #f0f0f0; border: none;
+  width: 26px; height: 32px;
+  cursor: pointer; font-size: 16px; color: #555;
+  transition: background 0.1s;
+}
+.ctrl-number button:hover { background: #e0e0e0; }
+.pick-row { display: flex; align-items: center; gap: 8px; }
+.pick-total { font-size: 12px; color: #999; }
+.divider-note {
+  font-size: 11px; color: #aaa;
+  text-align: center; margin: 4px 0 10px;
+  font-style: italic;
+}
+.rep-row {
+  display: flex; align-items: center;
+  justify-content: space-between; margin-bottom: 10px;
+}
+.rep-row span { font-size: 12px; color: #555; }
+.start-btn {
+  width: 100%; padding: 12px;
+  background: #f5c84a; border: none;
+  border-radius: 9px; font-size: 15px;
+  font-weight: 700; color: #7a5a00;
+  cursor: pointer; margin: 10px 0 6px;
+  letter-spacing: 0.3px; transition: background 0.15s, transform 0.1s;
+}
+.start-btn:hover { background: #e8b830; }
+.start-btn:active { background: #d4a620; transform: scale(0.98); }
+.start-btn:disabled { background: #f0d8a0; color: #b8983a; cursor: not-allowed; }
+.board-btn {
+  width: 100%; padding: 9px;
+  background: none; border: 1px solid #ccc;
+  border-radius: 8px; font-size: 13px;
+  color: #888; cursor: pointer; margin-bottom: 5px;
+  transition: background 0.1s;
+}
+.board-btn:hover { background: #f5f5f5; color: #555; }
+.remove-btn {
+  width: 100%; padding: 8px;
+  background: none; border: none;
+  font-size: 12px; color: #999; cursor: pointer;
+  transition: color 0.1s;
+}
+.remove-btn:hover { color: #c00; }
+
+/* ===== INPUTS PANEL ===== */
+.input-bar {
+  display: flex; align-items: center;
+  border: 1.5px dashed #bbb; border-radius: 9px;
+  padding: 7px 10px; margin-bottom: 10px;
+  transition: border-color 0.15s;
+}
+.input-bar:focus-within { border-color: #2d7a2d; border-style: solid; }
+.input-bar input {
+  flex: 1; border: none; outline: none;
+  font-size: 13px; background: transparent; color: #333;
+}
+.input-bar input::placeholder { color: #aaa; }
+.add-btn {
+  background: none; border: none;
+  color: #555; font-size: 22px; cursor: pointer;
+  font-weight: 300; line-height: 1; padding: 0 2px;
+}
+.add-btn:hover { color: #222; }
+.names-list {
+  display: flex; flex-direction: column; gap: 5px;
+  max-height: 340px; overflow-y: auto;
+}
+.names-list::-webkit-scrollbar { width: 4px; }
+.names-list::-webkit-scrollbar-thumb { background: #ccc; border-radius: 4px; }
+.name-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 10px; border-radius: 7px;
+  border: 1px solid #eee; font-size: 13px; color: #333;
+  background: #fafafa; transition: background 0.1s;
+}
+.name-item:hover { background: #f0f0f0; }
+.name-num {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: #e8e8e8; color: #888;
+  font-size: 11px; display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.name-item .del-x {
+  margin-left: auto; background: none; border: none;
+  cursor: pointer; color: #ccc; font-size: 17px;
+  line-height: 1; padding: 0;
+}
+.name-item .del-x:hover { color: #e00; }
+.empty-names {
+  text-align: center; color: #ccc;
+  font-size: 12px; padding: 20px 0;
+}
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.45); z-index: 999;
+  align-items: center; justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: white; border-radius: 16px;
+  padding: 24px; width: 350px;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.2);
+  animation: modalIn 0.18s ease;
+}
+@keyframes modalIn {
+  from { transform: scale(0.95); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.modal h3 { font-size: 16px; font-weight: 700; margin-bottom: 16px; color: #222; }
+.modal label { font-size: 12px; color: #555; display: block; margin-bottom: 5px; }
+.modal input[type=text] {
+  width: 100%; border: 1.5px solid #ccc;
+  border-radius: 8px; padding: 9px 12px;
+  font-size: 14px; outline: none; margin-bottom: 14px;
+  transition: border-color 0.15s;
+}
+.modal input[type=text]:focus { border-color: #2d7a2d; }
+.color-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.color-swatch {
+  width: 30px; height: 30px; border-radius: 50%;
+  cursor: pointer; border: 3px solid transparent;
+  transition: border-color 0.12s, transform 0.12s;
+}
+.color-swatch:hover { transform: scale(1.1); }
+.color-swatch.selected { border-color: #222; transform: scale(1.1); }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.modal-cancel {
+  background: none; border: 1px solid #ccc;
+  border-radius: 8px; padding: 8px 18px;
+  font-size: 13px; cursor: pointer; color: #555;
+}
+.modal-cancel:hover { background: #f5f5f5; }
+.modal-save {
+  background: #2d7a2d; color: white; border: none;
+  border-radius: 8px; padding: 8px 20px;
+  font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.modal-save:hover { background: #246324; }
+
+/* ===== INFO TOOLTIP ===== */
+.info-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 14px; height: 14px; border-radius: 50%;
+  border: 1px solid #aaa; color: #aaa; font-size: 10px;
+  cursor: help; font-style: normal;
+}
+
+/* ===== TOAST ===== */
+.toast {
+  position: fixed; bottom: 24px; left: 50%;
+  transform: translateX(-50%) translateY(60px);
+  background: #333; color: white; border-radius: 20px;
+  padding: 10px 22px; font-size: 13px;
+  transition: transform 0.25s; z-index: 9999;
+  pointer-events: none;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-logo">
+    <div class="logo-icon"></div>
+    Picker Wheel
+  </div>
+  <div class="topbar-right">
+    <button class="tbtn">&#9711; Switch Wheel</button>
+    <button class="tbtn">&#128193; File</button>
+    <button class="tbtn">&#9881; Settings</button>
+    <button class="tbtn share">&#10022; Share</button>
+    <button class="tbtn">&#9998; Tools</button>
+    <button class="tbtn">&#9776;</button>
+  </div>
+</div>
+
+<!-- SUBTITLE -->
+<div class="subtitle-bar">
+  <h2>Team Picker Wheel</h2>
+  <p>Acak orang-orang ke dalam beberapa kelompok</p>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- 3. RESULT -->
+  <div class="panel">
+    <div class="panel-title">3. RESULT</div>
+    <div class="teams-grid" id="teams-grid">
+      <div class="empty-hint" style="width:100%;text-align:center;padding:40px 0;color:#bbb;font-size:13px;">
+        Tambahkan nama &amp; klik START untuk memulai
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. CONTROLLER -->
+  <div class="panel">
+    <div class="panel-title">2. CONTROLLER</div>
+
+    <div class="ctrl-section-label">Distribute equally based on:</div>
+    <div class="radio-group">
+      <label><input type="radio" name="dist" value="default" checked> Default</label>
+      <label><input type="radio" name="dist" value="gender"> Gender</label>
+      <label><input type="radio" name="dist" value="label"> Label</label>
+    </div>
+
+    <div class="ctrl-field">
+      <div class="ctrl-field-label">
+        Pick quantity <i class="info-icon" title="Jumlah orang yang dipilih">i</i>
+      </div>
+      <div class="pick-row">
+        <div class="ctrl-number">
+          <button onclick="adj('pickQty',-1)">&#8722;</button>
+          <input type="text" id="pickQty" value="0" readonly>
+          <button onclick="adj('pickQty',1)">+</button>
+        </div>
+        <span class="pick-total">/ <span id="totalCount">0</span></span>
+      </div>
+    </div>
+
+    <div class="ctrl-field">
+      <div class="ctrl-field-label">Number of groups</div>
+      <div class="ctrl-number">
+        <button onclick="adj('numGroups',-1)">&#8722;</button>
+        <input type="text" id="numGroups" value="2" readonly>
+        <button onclick="adj('numGroups',1)">+</button>
+      </div>
+    </div>
+
+    <div class="divider-note">OR (Set either one)</div>
+
+    <div class="ctrl-field">
+      <div class="ctrl-field-label">Max people/group</div>
+      <div class="ctrl-number">
+        <button onclick="adj('maxPeople',-1)">&#8722;</button>
+        <input type="text" id="maxPeople" value="1" readonly>
+        <button onclick="adj('maxPeople',1)">+</button>
+      </div>
+    </div>
+
+    <div class="rep-row">
+      <span>Pick representatives?</span>
+      <input type="checkbox" id="repCheck" style="width:16px;height:16px;cursor:pointer;">
+    </div>
+
+    <button class="start-btn" onclick="startPicking()">START</button>
+    <button class="board-btn">Open Groups Board</button>
+    <button class="remove-btn" onclick="removeAll()">Remove All Groups</button>
+  </div>
+
+  <!-- 1. INPUTS -->
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title">1. INPUTS</div>
+      <div class="header-icons">
+        <button class="icon-btn" title="Toggle view">&#128065;</button>
+        <div class="icon-circle yellow" title="Pengaturan kelompok" onclick="openGroupSettings()">&#128101;</div>
+        <div class="icon-circle gray" title="List view">&#9776;</div>
+        <button class="icon-btn" title="More">&#8943;</button>
+      </div>
+    </div>
+    <div class="input-bar">
+      <input type="text" id="nameInput" placeholder="Input here..." onkeydown="if(event.key==='Enter')addName()">
+      <button class="add-btn" onclick="addName()">+</button>
+    </div>
+    <div class="names-list" id="names-list">
+      <div class="empty-names">Belum ada nama. Ketik lalu tekan Enter.</div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- EDIT TEAM MODAL -->
+<div class="modal-overlay" id="teamModal">
+  <div class="modal">
+    <h3 id="modalTitle">Edit Kelompok</h3>
+    <label>Nama kelompok</label>
+    <input type="text" id="modalTeamName" placeholder="Masukkan nama kelompok...">
+    <label>Pilih warna</label>
+    <div class="color-row" id="colorRow"></div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeModal()">Batal</button>
+      <button class="modal-save" onclick="saveTeam()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// =====================
+// DATA
+// =====================
+const COLORS = [
+  '#2d6a2d','#e8a020','#c0392b','#1a6fa8',
+  '#7d3c98','#1a8f6a','#d35400','#2e86c1',
+  '#884ea0','#148f77','#e74c3c','#2980b9'
+];
+
+let names = [];
+let groups = [];
+let editingGroupIdx = null;
+let selectedColor = COLORS[0];
+
+// INIT via applyPreset di bawah
+
+// =====================
+// ADJUST NUMBER INPUTS
+// =====================
+function adj(id, delta) {
+  const el = document.getElementById(id);
+  let v = parseInt(el.value) + delta;
+  if (v < 0) v = 0;
+  if (id === 'numGroups' && v < 1) v = 1;
+  if (id === 'maxPeople' && v < 1) v = 1;
+  el.value = v;
+  if (id === 'numGroups') syncGroupCount();
+}
+
+// =====================
+// SYNC GROUP COUNT
+// =====================
+function syncGroupCount() {
+  const n = parseInt(document.getElementById('numGroups').value) || 2;
+  while (groups.length < n) {
+    groups.push({
+      name: 'Team ' + (groups.length + 1),
+      color: COLORS[groups.length % COLORS.length],
+      members: []
+    });
+  }
+  while (groups.length > n) groups.pop();
+  renderTeams();
+}
+
+// =====================
+// ADD NAME
+// =====================
+function addName() {
+  const inp = document.getElementById('nameInput');
+  const val = inp.value.trim();
+  if (!val) return;
+  names.push(val);
+  inp.value = '';
+  inp.focus();
+  renderNames();
+}
+
+function removeName(i) {
+  names.splice(i, 1);
+  renderNames();
+}
+
+function renderNames() {
+  const el = document.getElementById('names-list');
+  document.getElementById('totalCount').textContent = names.length;
+  if (names.length === 0) {
+    el.innerHTML = '<div class="empty-names">Belum ada nama. Ketik lalu tekan Enter.</div>';
+    return;
+  }
+  el.innerHTML = names.map((n, i) => `
+    <div class="name-item">
+      <div class="name-num">${i+1}</div>
+      <span>${escHtml(n)}</span>
+      <button class="del-x" onclick="removeName(${i})" title="Hapus">&#215;</button>
+    </div>
+  `).join('');
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// =====================
+// RENDER TEAMS
+// =====================
+function renderTeams() {
+  const grid = document.getElementById('teams-grid');
+  const n = parseInt(document.getElementById('numGroups').value) || 2;
+
+  // ensure groups array is in sync
+  while (groups.length < n) groups.push({ name:'Team '+(groups.length+1), color: COLORS[groups.length%COLORS.length], members:[] });
+  while (groups.length > n) groups.pop();
+
+  if (n === 0) { grid.innerHTML = ''; return; }
+
+  grid.innerHTML = groups.map((g, i) => `
+    <div class="team-card" style="min-width:${n > 3 ? 120 : 140}px;">
+      <div class="team-header" style="background:${g.color};">
+        <span>${escHtml(g.name)}</span>
+        <button class="edit-btn" onclick="openEditTeam(${i})" title="Edit kelompok">&#9998;</button>
+      </div>
+      <div class="team-body" style="border-color:${g.color};">
+        ${g.members.length === 0
+          ? '<div class="empty-hint">Belum ada anggota</div>'
+          : g.members.map(m => `<div class="member-tag">${escHtml(m)}</div>`).join('')
+        }
+      </div>
+    </div>
+  `).join('');
+}
+
+// =====================
+// START PICKING (ACAK)
+// =====================
+function startPicking() {
+  if (names.length === 0) {
+    showToast('Tambahkan nama terlebih dahulu!');
+    return;
+  }
+  document.getElementById('numGroups').value = 2;
+  // Nomor genap (2,4,6...) → Tim 1, nomor ganjil (1,3,5...) → Tim 2
+  const tim1 = names.filter((_, i) => (i + 1) % 2 === 0); // index 1,3,5... = nomor 2,4,6
+  const tim2 = names.filter((_, i) => (i + 1) % 2 !== 0); // index 0,2,4... = nomor 1,3,5
+  groups = [
+    { name: groups[0]?.name || 'Tim 1', color: '#2d6a2d', members: tim1 },
+    { name: groups[1]?.name || 'Tim 2', color: '#e8a020', members: tim2 }
+  ];
+  renderTeams();
+  showToast('Kelompok berhasil ditampilkan!');
+}
+
+// =====================
+// REMOVE ALL
+// =====================
+function removeAll() {
+  groups.forEach(g => g.members = []);
+  renderTeams();
+  showToast('Semua anggota dihapus dari kelompok');
+}
+
+// =====================
+// EDIT TEAM MODAL
+// =====================
+function openEditTeam(idx) {
+  editingGroupIdx = idx;
+  const g = groups[idx];
+  document.getElementById('modalTitle').textContent = 'Edit Kelompok';
+  document.getElementById('modalTeamName').value = g.name;
+  selectedColor = g.color;
+  buildColorRow();
+  document.getElementById('teamModal').classList.add('open');
+  setTimeout(() => document.getElementById('modalTeamName').focus(), 100);
+}
+
+function openGroupSettings() {
+  // add new group button
+  editingGroupIdx = null;
+  document.getElementById('modalTitle').textContent = 'Tambah Kelompok Baru';
+  document.getElementById('modalTeamName').value = 'Team ' + (groups.length + 1);
+  selectedColor = COLORS[groups.length % COLORS.length];
+  buildColorRow();
+  document.getElementById('teamModal').classList.add('open');
+  setTimeout(() => document.getElementById('modalTeamName').focus(), 100);
+}
+
+function buildColorRow() {
+  const row = document.getElementById('colorRow');
+  row.innerHTML = COLORS.map(c => `
+    <div class="color-swatch ${c===selectedColor?'selected':''}"
+      style="background:${c};"
+      title="${c}"
+      onclick="selectColor('${c}')">
+    </div>
+  `).join('');
+}
+
+function selectColor(c) {
+  selectedColor = c;
+  buildColorRow();
+}
+
+function closeModal() {
+  document.getElementById('teamModal').classList.remove('open');
+}
+
+function saveTeam() {
+  const name = document.getElementById('modalTeamName').value.trim();
+  if (!name) { showToast('Nama kelompok tidak boleh kosong'); return; }
+
+  if (editingGroupIdx !== null) {
+    groups[editingGroupIdx].name = name;
+    groups[editingGroupIdx].color = selectedColor;
+  } else {
+    groups.push({ name, color: selectedColor, members: [] });
+    document.getElementById('numGroups').value = groups.length;
+  }
+
+  renderTeams();
+  closeModal();
+}
+
+// Tutup modal jika klik di luar
+document.getElementById('teamModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// =====================
+// TOAST NOTIFICATION
+// =====================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// =====================
+// 🔥 PRESET TETAP
+// Tim 1 & Tim 2 sudah diatur - tidak bisa diubah dari luar
+// =====================
+// INIT - mulai kosong, user input nama sendiri
+window.addEventListener('load', () => {
+  syncGroupCount();
+});
+</script>
+</body>
+</html>
